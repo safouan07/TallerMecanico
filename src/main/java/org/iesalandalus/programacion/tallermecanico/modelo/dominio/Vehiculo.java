@@ -5,9 +5,8 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 public record Vehiculo(String marca, String modelo, String matricula) {
-    private static final String MARCA_REGEX = "^(Seat|Land Rover|KIA|Rolls-Royce|SsangYong)$";
-    private static final String MODELO_REGEX = "\\S+";
-    private static final String MATRICULA_REGEX = "^\\d{4}[A-Z]{3}$";
+    private static final String MARCA_REGEX = "^(?!\\s)(?![A-Z]{2}-[A-Z]{2})(?=.*[A-Z])[A-Za-z0-9\\- ]{3,}(?<!\\s)$";
+    private static final String MATRICULA_REGEX = "^\\d{4}[B-DF-HJ-NP-TV-Z]{3}$";
 
     public Vehiculo{
         validarMarca(marca);
@@ -17,27 +16,27 @@ public record Vehiculo(String marca, String modelo, String matricula) {
 
 
     private void validarMarca(String marca)  {
-        Objects.requireNonNull(marca,"la marca no puede ser nula.");
+        Objects.requireNonNull(marca,"La marca no puede ser nula.");
         if (!Pattern.matches(MARCA_REGEX, marca)) {
-            throw new IllegalArgumentException("Marca inválida");
+            throw new IllegalArgumentException("La marca no tiene un formato válido.");
         }
     }
 
     private void validarModelo(String modelo)  {
-        Objects.requireNonNull(modelo,"el modelo no puede ser nulo.");
-        if (!Pattern.matches(MODELO_REGEX, modelo)) {
-            throw new IllegalArgumentException("Modelo vacío");
+        Objects.requireNonNull(modelo,"El modelo no puede ser nulo.");
+        if (modelo.isBlank()) {
+            throw new IllegalArgumentException("El modelo no puede estar en blanco.");
         }
     }
 
     private void validarMatricula(String matricula) {
-        Objects.requireNonNull(matricula, "la matricula no puede ser nula.");
+        Objects.requireNonNull(matricula, "La matrícula no puede ser nula.");
         if (!Pattern.matches(MATRICULA_REGEX, matricula)) {
-            throw new IllegalArgumentException("Matrícula inválida");
+            throw new IllegalArgumentException("La matrícula no tiene un formato válido.");
         }
     }
     public static Vehiculo get(String matricula){
-        return new Vehiculo("audi", "a3", matricula);
+        return new Vehiculo("Audi", "A3", matricula);
     }
 
     @Override
