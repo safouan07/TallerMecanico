@@ -1,11 +1,9 @@
 package org.iesalandalus.programacion.tallermecanico.modelo.dominio;
 
-import org.iesalandalus.programacion.tallermecanico.modelo.TallerMecanicoExcepcion;
-
 import java.util.Objects;
 
 public class Cliente {
-    private static final String ER_NOMBRE = "^[A-Z][a-z]+(?: [A-Z][a-z]+)*$";
+    private static final String ER_NOMBRE = "([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)( [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)*";
     private static final String ER_DNI = "\\d{8}[A-Z]";
     private static final String ER_TELEFONO = "\\d{9}";
 
@@ -13,7 +11,7 @@ public class Cliente {
     private String dni;
     private String telefono;
 
-    public Cliente(String nombre, String dni, String telefono)  {
+    public Cliente(String nombre, String dni, String telefono){
 
         setNombre(nombre);
         setDni(dni);

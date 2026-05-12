@@ -1,10 +1,9 @@
 package org.iesalandalus.programacion.tallermecanico.modelo.negocio;
 
-
+import org.iesalandalus.programacion.tallermecanico.modelo.TallerMecanicoExcepcion;
 import org.iesalandalus.programacion.tallermecanico.modelo.dominio.Cliente;
 import org.iesalandalus.programacion.tallermecanico.modelo.dominio.Revision;
 import org.iesalandalus.programacion.tallermecanico.modelo.dominio.Vehiculo;
-import org.iesalandalus.programacion.tallermecanico.modelo.TallerMecanicoExcepcion;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -12,113 +11,128 @@ import java.util.List;
 
 public class Revisiones {
 
-    private List<Revision> revisiones;
+    private List<Revision> coleccionRevisiones;
 
     public Revisiones() {
-        revisiones = new ArrayList<>();
+        coleccionRevisiones = new ArrayList<>();
     }
 
     public List<Revision> get() {
-        List<Revision> copia = new ArrayList<>();
-        for (Revision r : revisiones) {
-            copia.add(new Revision(r));
-        }
-        return copia;
+        return new ArrayList<>(coleccionRevisiones);
     }
 
     public List<Revision> get(Cliente cliente) {
-        List<Revision> resultado = new ArrayList<>();
-        for (Revision r : revisiones) {
-            if (r.getCliente().equals(cliente)) {
-                resultado.add(new Revision(r));
+        List<Revision> revisionesCliente = new ArrayList<>();
+
+        for (Revision revision : coleccionRevisiones) {
+            if (revision.getCliente().equals(cliente)) {
+                revisionesCliente.add(revision);
             }
         }
-        return resultado;
+
+        return revisionesCliente;
     }
 
     public List<Revision> get(Vehiculo vehiculo) {
-        List<Revision> resultado = new ArrayList<>();
-        for (Revision r : revisiones) {
-            if (r.getVehiculo().equals(vehiculo)) {
-                resultado.add(new Revision(r));
+        List<Revision> revisionesVehiculo = new ArrayList<>();
+
+        for (Revision revision : coleccionRevisiones) {
+            if (revision.getVehiculo().equals(vehiculo)) {
+                revisionesVehiculo.add(revision);
             }
         }
-        return resultado;
+
+        return revisionesVehiculo;
     }
 
     public void insertar(Revision revision) throws TallerMecanicoExcepcion {
         if (revision == null) {
             throw new NullPointerException("No se puede insertar una revisión nula.");
         }
+
         comprobarRevision(revision);
-        if (revisiones.contains(revision)) {
-            throw new TallerMecanicoExcepcion("Ya existe una revisión igual.");
-        }
-        revisiones.add(new Revision(revision));
+        coleccionRevisiones.add(revision);
     }
 
     public void comprobarRevision(Revision revision) throws TallerMecanicoExcepcion {
-        Cliente cliente = revision.getCliente();
-        Vehiculo vehiculo = revision.getVehiculo();
-        LocalDate fechaInicio = revision.getFechaInicio();
+        for (Revision revisionExistente : coleccionRevisiones) {
+            if (!revisionExistente.estaCerrada()) {
+                if (revisionExistente.getCliente().equals(revision.getCliente())) {
+                    throw new TallerMecanicoExcepcion("El cliente tiene otra revisión en curso.");
+                }
 
-        for (Revision r : revisiones) {
-            boolean mismoCliente = r.getCliente().equals(cliente);
-            boolean mismoVehiculo = r.getVehiculo().equals(vehiculo);
+                if (revisionExistente.getVehiculo().equals(revision.getVehiculo())) {
+                    throw new TallerMecanicoExcepcion("El vehículo está actualmente en revisión.");
+                }
+            } else {
+                LocalDate fechaFin = revisionExistente.getFechaFin();
 
-            if (r.getFechaFin() == null && (mismoCliente || mismoVehiculo)) {
-                throw new TallerMecanicoExcepcion("Ya existe una revisión sin cerrar para el cliente o vehículo.");
-            }
-            if (r.getFechaFin() != null && (mismoCliente || mismoVehiculo)
-                    && r.getFechaFin().isAfter(fechaInicio)) {
-                throw new TallerMecanicoExcepcion("Existe una revisión cerrada con fecha de fin posterior a la nueva fecha de inicio.");
+                if (revisionExistente.getCliente().equals(revision.getCliente())
+                        && fechaFin.isAfter(revision.getFechaInicio())) {
+                    throw new TallerMecanicoExcepcion("El cliente tiene una revisión posterior.");
+                }
+
+                if (revisionExistente.getVehiculo().equals(revision.getVehiculo())
+                        && fechaFin.isAfter(revision.getFechaInicio())) {
+                    throw new TallerMecanicoExcepcion("El vehículo tiene una revisión posterior.");
+                }
             }
         }
     }
 
     public Revision getRevision(Revision revision) throws TallerMecanicoExcepcion {
         if (revision == null) {
-            throw new NullPointerException("La revisión no puede ser nula.");
+            throw new NullPointerException("No puedo operar sobre una revisión nula.");
         }
-        int indice = revisiones.indexOf(revision);
-        if (indice == -1) {
-            throw new TallerMecanicoExcepcion("La revisión no existe.");
+
+        Revision revisionEncontrada = buscar(revision);
+
+        if (revisionEncontrada == null) {
+            throw new TallerMecanicoExcepcion("No existe ninguna revisión igual.");
         }
-        return revisiones.get(indice);
+
+        return revisionEncontrada;
     }
 
     public Revision anadirHoras(Revision revision, int horas) throws TallerMecanicoExcepcion {
-        Revision existente = getRevision(revision);
-        existente.anadirHoras(horas);
-        return new Revision(existente);
+        Revision revisionEncontrada = getRevision(revision);
+        revisionEncontrada.anadirHoras(horas);
+        return revisionEncontrada;
     }
 
-    public Revision anadirPrecioMaterial(Revision revision, double precio) throws TallerMecanicoExcepcion {
-        Revision existente = getRevision(revision);
-        existente.anadirPrecioMaterial((float) precio);
-        return new Revision(existente);
+    public Revision anadirPrecioMaterial(Revision revision, float precioMaterial) throws TallerMecanicoExcepcion {
+        Revision revisionEncontrada = getRevision(revision);
+        revisionEncontrada.anadirPrecioMaterial(precioMaterial);
+        return revisionEncontrada;
     }
 
     public Revision cerrar(Revision revision, LocalDate fechaFin) throws TallerMecanicoExcepcion {
-        Revision existente = getRevision(revision);
-        existente.cerrar(fechaFin);
-        return new Revision(existente);
+        Revision revisionEncontrada = getRevision(revision);
+        revisionEncontrada.cerrar(fechaFin);
+        return revisionEncontrada;
     }
 
     public Revision buscar(Revision revision) {
-        int indice = revisiones.indexOf(revision);
+        if (revision == null) {
+            throw new NullPointerException("No se puede buscar una revisión nula.");
+        }
+
+        int indice = coleccionRevisiones.indexOf(revision);
+
         if (indice == -1) {
             return null;
         }
-        return new Revision(revisiones.get(indice));
+
+        return coleccionRevisiones.get(indice);
     }
 
     public void borrar(Revision revision) throws TallerMecanicoExcepcion {
         if (revision == null) {
             throw new NullPointerException("No se puede borrar una revisión nula.");
         }
-        if (!revisiones.remove(revision)) {
-            throw new TallerMecanicoExcepcion("La revisión a borrar no existe.");
+
+        if (!coleccionRevisiones.remove(revision)) {
+            throw new TallerMecanicoExcepcion("No existe ninguna revisión igual.");
         }
     }
 }

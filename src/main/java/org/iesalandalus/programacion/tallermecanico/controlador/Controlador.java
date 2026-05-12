@@ -35,7 +35,7 @@ public class Controlador {
         modelo.insertar(cliente);
     }
 
-    public void anadir(Vehiculo vehiculo) {
+    public void anadir(Vehiculo vehiculo) throws TallerMecanicoExcepcion {
         modelo.insertar(vehiculo);
     }
 

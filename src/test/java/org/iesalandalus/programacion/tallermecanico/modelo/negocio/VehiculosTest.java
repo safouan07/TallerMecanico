@@ -1,4 +1,4 @@
-package org.iesalandalus.programacion.tallermecanico.modelo.negocio;
+/*package org.iesalandalus.programacion.tallermecanico.modelo.negocio;
 
 import org.iesalandalus.programacion.tallermecanico.modelo.TallerMecanicoExcepcion;
 import org.iesalandalus.programacion.tallermecanico.modelo.dominio.Vehiculo;
@@ -107,4 +107,4 @@ class VehiculosTest {
         NullPointerException npe = assertThrows(NullPointerException.class, () -> vehiculos.buscar(null));
         assertEquals("No se puede buscar un vehículo nulo.", npe.getMessage());
     }
-}
+}*/

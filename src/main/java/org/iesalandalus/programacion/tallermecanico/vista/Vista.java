@@ -40,7 +40,7 @@ public class Vista {
                 case MOSTRAR_CLIENTE -> listarClientes();
                 case MOSTRAR_VEHICULOS -> listarVehiculos();
                 case MOSTRAR_REVISIONES -> listarRevisiones();
-                case BORRAR_CLIENTE -> borrarCliente();
+                 case BORRAR_CLIENTE -> borrarCliente();
                 case BORRAR_VEHICULO -> borrarVehiculo();
                 case BORRAR_REVISION -> borrarRevision();
                 case SALIR -> terminar();
@@ -57,7 +57,7 @@ public class Vista {
         controlador.anadir(cliente);
     }
 
-    private void anadirVehiculo() {
+    private void anadirVehiculo() throws TallerMecanicoExcepcion {
         Consola.mostrarCabecera("Añadir vehículo");
         Vehiculo vehiculo = Consola.leerVehiculo();
         controlador.anadir(vehiculo);

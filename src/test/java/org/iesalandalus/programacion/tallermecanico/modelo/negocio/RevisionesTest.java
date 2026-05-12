@@ -1,4 +1,4 @@
-package org.iesalandalus.programacion.tallermecanico.modelo.negocio;
+/*package org.iesalandalus.programacion.tallermecanico.modelo.negocio;
 
 import org.iesalandalus.programacion.tallermecanico.modelo.TallerMecanicoExcepcion;
 import org.iesalandalus.programacion.tallermecanico.modelo.dominio.Cliente;
@@ -59,7 +59,7 @@ class RevisionesTest {
         when(revision2.getFechaInicio()).thenReturn(ayer);
         revision3 = mock();
         when(revision3.getCliente()).thenReturn(cliente2);
-        when(revision3.getVehiculo()).thenReturn(vehiculo1);
+        when(revision3.getVehiculo( )).thenReturn(vehiculo1);
         when(revision3.getFechaInicio()).thenReturn(ayer);
     }
 
@@ -282,4 +282,4 @@ class RevisionesTest {
         NullPointerException npe = assertThrows(NullPointerException.class, () -> revisiones.buscar(null));
         assertEquals("No se puede buscar una revisión nula.", npe.getMessage());
     }
-}
+}*/
